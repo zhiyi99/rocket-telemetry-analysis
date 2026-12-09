@@ -1,0 +1,26 @@
+cmake_minimum_required(VERSION 3.27)
+project(OpenTurnsDataAnalysis VERSION 0.1.0 LANGUAGES CXX)
+
+find_package(OpenTURNS CONFIG REQUIRED)
+find_package(wxWidgets 3.2 MODULE QUIET COMPONENTS core base)
+if(NOT wxWidgets_FOUND)
+    find_package(wxWidgets CONFIG REQUIRED COMPONENTS core base)
+endif()
+
+add_library(data_analysis STATIC src/csv.cpp src/analysis.cpp src/telemetry.cpp src/outliers.cpp)
+target_compile_features(data_analysis PUBLIC cxx_std_17)
+target_include_directories(data_analysis PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}/include")
+target_link_libraries(data_analysis PRIVATE OT)
+
+add_executable(OpenTurnsDataAnalysis WIN32 src/main.cpp src/telemetry_panel.cpp)
+target_link_libraries(OpenTurnsDataAnalysis PRIVATE data_analysis)
+if(TARGET wx::core AND TARGET wx::base)
+    target_link_libraries(OpenTurnsDataAnalysis PRIVATE wx::core wx::base)
+else()
+    target_link_libraries(OpenTurnsDataAnalysis PRIVATE wxWidgets::wxWidgets)
+endif()
+
+if(MSVC)
+    target_compile_options(data_analysis PRIVATE /utf-8)
+    target_compile_options(OpenTurnsDataAnalysis PRIVATE /utf-8)
+endif()
